@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import FullCalendar from "@fullcalendar/react";
 import dayGridPlugin from "@fullcalendar/daygrid";
 
+import { apiUrl } from "../api/config";
 import "../css/schedule.css";
 
 interface CalendarEvent {
@@ -17,8 +18,11 @@ export default function Schedule() {
     const [loading, setLoading] = useState(true);
 
     useEffect(() => {
-        fetch("http://localhost:8080/api/calendar")
-            .then((res) => res.json())
+        fetch(apiUrl("/api/calendar"))
+            .then((res) => {
+                if (!res.ok) throw new Error(`캘린더 API 오류 (${res.status})`);
+                return res.json();
+            })
             .then((data) => {
                 console.log("Notion 데이터:", data);
                 setEvents(data);

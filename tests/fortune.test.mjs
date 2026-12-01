@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { formatHour, hourDelta, skyAt, wrapHour } from '../src/utils/sky.ts';
-import { kstDate, pickWeighted, seededRandom } from '../src/utils/fortuneSeed.ts';
+import { kstDate, pickWeighted, seededRandom, stickNumberOf } from '../src/utils/fortuneSeed.ts';
 
 const WEIGHTS = { 대길: 8, 중길: 20, 소길: 27, 길: 22, 말길: 13, 흉: 10 };
 
@@ -27,6 +27,14 @@ test('grade distribution follows the weights', () => {
   for (let i = 0; i < n; i++) counts[pickWeighted(random, WEIGHTS)] += 1;
   for (const [grade, weight] of Object.entries(WEIGHTS)) {
     assert.ok(Math.abs(counts[grade] / n - weight / 100) < 0.01, `${grade}: ${counts[grade]}`);
+  }
+});
+
+test('stick number comes from the result id and stays in 1..100', () => {
+  assert.equal(stickNumberOf('aB3dE5gH7j'), stickNumberOf('aB3dE5gH7j'));
+  for (let i = 0; i < 1000; i++) {
+    const n = stickNumberOf(`id${i}`);
+    assert.ok(Number.isInteger(n) && n >= 1 && n <= 100);
   }
 });
 
