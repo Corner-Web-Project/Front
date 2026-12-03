@@ -31,6 +31,13 @@ export default function Nav(){
             `
           }>Project</NavLink>
         <NavLink 
+          to="/ITNews" 
+          className={({ isActive }) => 
+            `transition duration-250 ease-linear mr-[2.24vw]
+            ${isActive ? 'border-b-1 hover:scale-110 text-[#014BAA] font-medium' : 'hover:text-[#014BAA] hover:scale-110 hover:font-medium hover:border-b-1'}
+            `
+          }>IT News</NavLink>
+        <NavLink 
           to="/Notice" 
           className={({ isActive }) => 
             `transition duration-250 ease-linear mr-[2.24vw]
@@ -55,6 +62,11 @@ export default function Nav(){
       
       {user ? (
         <div className="flex items-center">
+          {user.role === 'ADMIN' && (
+            <NavLink to="/Projectup" className="mr-4 whitespace-nowrap rounded-lg bg-[#014BAA] px-4 py-2 text-white">
+              프로젝트 등록
+            </NavLink>
+          )}
           <span className="text-[#014BAA] font-medium mr-3">
             {user.name}님
           </span>
