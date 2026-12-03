@@ -63,7 +63,7 @@ export default function Nav(){
       {user ? (
         <div className="flex items-center">
           <span className="text-[#014BAA] font-medium mr-3">
-            {user.name}님
+            {user.role === 'ADMIN' ? '관리자' : `${user.name}님`}
           </span>
 
           <button
