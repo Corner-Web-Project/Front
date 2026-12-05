@@ -1,4 +1,4 @@
-// 이름 + 한국 날짜 시드 뽑기 규칙. 서버(Java) 구현과 mock이 같은 규칙을 따르도록 참고용으로 둔다.
+// 운세 화면용 난수 도구. (실제 뽑기는 백엔드가 하고, 여기서는 mock 뽑기·막대 번호·한국 날짜 계산에 쓴다)
 
 /** 한국 시간 기준 YYYY-MM-DD */
 export function kstDate(now: Date = new Date()): string {
@@ -24,6 +24,11 @@ export function seededRandom(seed: string): () => number {
     t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   };
+}
+
+/** 막대 번호(1~100). 백엔드 응답에는 없어서 결과 id로 정한다 → 공유 링크로 다시 열어도 같은 번호 */
+export function stickNumberOf(id: string): number {
+  return Math.floor(seededRandom(id)() * 100) + 1;
 }
 
 /** 가중치(weight) 비율로 하나를 고른다. 키 순서대로 구간을 나눈다. */

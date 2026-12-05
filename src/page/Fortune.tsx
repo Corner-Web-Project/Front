@@ -11,6 +11,7 @@ import TimeSlider from '../components/fortune/TimeSlider';
 import { useApiQuery } from '../hooks/useApiQuery';
 import { useSkyClock } from '../hooks/useSkyClock';
 import type { FortuneResult } from '../types/fortune';
+import { stickNumberOf } from '../utils/fortuneSeed';
 import { playFortuneSound } from '../utils/fortuneSound';
 import { skyAt } from '../utils/sky';
 import '../css/fortune.css';
@@ -141,7 +142,7 @@ function DrawFlow() {
   const busy = phase !== 'idle';
   return (
     <>
-      <Title sub="이름을 적고 오미쿠지 통을 흔들어 보세요. 같은 이름은 하루 동안 같은 운세가 나와요." />
+      <Title sub="이름을 적고 오미쿠지 통을 흔들어 보세요." />
       <form onSubmit={onSubmit} className="mb-10 flex w-[min(92vw,360px)] flex-col items-center gap-2">
         <label htmlFor="fortune-name" className="fortune-on-sky text-sm font-bold">
           이름
@@ -172,13 +173,13 @@ function DrawFlow() {
         <OmikujiBox
           shaking={phase === 'shaking'}
           stick={phase === 'stick' ? 'rising' : phase === 'stickLeaving' ? 'leaving' : 'hidden'}
-          stickNumber={result?.stickNumber}
+          stickNumber={result ? stickNumberOf(result.id) : undefined}
           disabled={busy}
           onShake={() => void start()}
         />
       </div>
       <p className="fortune-on-sky mt-4 text-sm font-bold" aria-live="polite">
-        {phase === 'shaking' ? '달그락달그락…' : phase === 'stick' || phase === 'stickLeaving' ? `${result?.stickNumber}번 막대가 나왔어요!` : '통을 눌러도 흔들 수 있어요'}
+        {phase === 'shaking' ? '달그락달그락…' : phase === 'stick' || phase === 'stickLeaving' ? `${result ? stickNumberOf(result.id) : ''}번 막대가 나왔어요!` : '통을 눌러도 흔들 수 있어요'}
       </p>
     </>
   );

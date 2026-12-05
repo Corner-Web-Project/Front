@@ -13,7 +13,8 @@ export function bearerAuthHeader(accessToken: string | null): { Authorization: s
 }
 
 export function apiBaseUrl(value: string | undefined, production: boolean): string {
-  if (!value?.trim()) throw new Error("VITE_API_BASE_URL이 설정되지 않았습니다.");
+  // 비어 있으면 같은 출처의 /api/... 상대 경로로 요청 (Netlify 프록시, Vite server.proxy)
+  if (!value?.trim()) return '';
   let url: URL;
   try {
     url = new URL(value.trim());
@@ -25,6 +26,10 @@ export function apiBaseUrl(value: string | undefined, production: boolean): stri
   }
   if (production && url.protocol !== 'https:') {
     throw new Error("운영 백엔드 주소는 HTTPS여야 합니다.");
+  }
+  if (production && (url.hostname === 'localhost' || url.hostname.endsWith('.localhost')
+    || /^127\./.test(url.hostname) || url.hostname === '[::1]' || url.hostname === '0.0.0.0')) {
+    throw new Error("운영 백엔드 주소에 로컬 주소를 사용할 수 없습니다.");
   }
   return url.href.replace(/\/+$/, '');
 }
@@ -51,7 +56,7 @@ export async function getJson<T>(baseUrl: string, path: string, signal: AbortSig
 export function projectImageUrl(value: string | null, baseUrl: string): string | undefined {
   if (!value) return undefined;
   try {
-    const url = new URL(value, `${baseUrl}/`);
+    const url = new URL(value, `${baseUrl || globalThis.location?.origin}/`);
     return ['http:', 'https:'].includes(url.protocol) ? url.href : undefined;
   } catch {
     return undefined;

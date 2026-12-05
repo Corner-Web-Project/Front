@@ -19,7 +19,9 @@ test('merged admin navigation and project form respect the same login role', asy
     );
     const admin = { memberId: 7, id: '20260001', name: '운영진', role: 'ADMIN' };
     const nav = render(Nav, admin);
-    assert.match(nav, /href="\/Projectup"/);
+    assert.doesNotMatch(nav, /href="\/Projectup"/);
+    assert.match(nav, /관리자/);
+    assert.doesNotMatch(nav, /운영진님/);
     assert.match(nav, /href="\/Admin"/);
     assert.match(render(Projectup, admin), /<form/);
     assert.match(render(Admin, admin), /회원 관리/);

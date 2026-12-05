@@ -1,4 +1,4 @@
-import { GRADES, type FortuneResult, type FortuneStatsResponse } from '../../types/fortune';
+import type { FortuneResult, FortuneStatsResponse } from '../../types/fortune';
 
 interface Props {
   stats?: FortuneStatsResponse;
@@ -41,8 +41,7 @@ export default function FortuneStatsPanel({ stats, error, result, onRetry }: Pro
             </span>
           </div>
           <ul className="space-y-1">
-            {GRADES.map((grade) => {
-              const count = stats.today.byGrade[grade] ?? 0;
+            {stats.today.grades.map(({ grade, count }) => {
               const ratio = stats.today.total ? count / stats.today.total : 0;
               return (
                 <li key={grade} className="flex items-center gap-2 text-[13px]">
@@ -60,7 +59,7 @@ export default function FortuneStatsPanel({ stats, error, result, onRetry }: Pro
           </ul>
           <p className="mt-3 border-t border-dashed border-[rgba(200,54,29,0.35)] pt-2 text-[11px] text-[rgba(31,21,16,0.65)]">
             누적 {stats.cumulative.total.toLocaleString()}명 ·{' '}
-            {GRADES.map((grade) => `${grade} ${stats.cumulative.byGrade[grade] ?? 0}`).join(' · ')}
+            {stats.cumulative.grades.map(({ grade, count }) => `${grade} ${count.toLocaleString()}`).join(' · ')}
           </p>
         </>
       )}
