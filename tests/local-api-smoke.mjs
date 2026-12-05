@@ -19,7 +19,7 @@ const vite = await createServer({ server: { middlewareMode: true }, appType: 'cu
 try {
   const { getProjects, getProject } = await vite.ssrLoadModule('/src/api/projects.ts');
   const { createMember, createToken, getMyMember } = await vite.ssrLoadModule('/src/api/member.ts');
-  const { createPost, getPost } = await vite.ssrLoadModule('/src/api/post.ts');
+  const { createPost, getPost, getMyPosts } = await vite.ssrLoadModule('/src/api/post.ts');
   const signal = new AbortController().signal;
   const projects = await getProjects(1, 0, signal);
   assert.ok(Array.isArray(projects.projects));
@@ -34,7 +34,20 @@ try {
   assert.equal(me.memberId, member.memberId);
   assert.equal(me.studentId, studentId);
   storage.set('accessToken', accessToken);
+  const emptyPosts = await getMyPosts(accessToken, 0, signal);
+  assert.deepEqual(emptyPosts, { posts: [], totalElements: 0, totalPages: 0 });
   const postId = await createPost({ category: '질문', title: 'Smoke', content: 'Local integration check' });
+  const myPosts = await getMyPosts(accessToken, 0, signal);
+  assert.equal(myPosts.totalElements, 1);
+  assert.equal(myPosts.totalPages, 1);
+  assert.equal(myPosts.posts[0].id, String(postId));
+  assert.equal(myPosts.posts[0].category, '질문');
+  assert.equal(myPosts.posts[0].title, 'Smoke');
+  const beyondLastPage = await getMyPosts(accessToken, 1, signal);
+  assert.equal(beyondLastPage.posts.length, 0);
+  assert.equal(beyondLastPage.totalElements, 1);
+  const unauthorizedPosts = await fetch(`${backend.origin}/api/posts/me`);
+  assert.equal(unauthorizedPosts.status, 401);
   const post = await getPost(postId);
   assert.equal(post.author, 'Local Smoke');
   assert.equal(post.title, 'Smoke');
@@ -54,7 +67,7 @@ try {
     Authorization: `Bearer ${accessToken}`, 'Content-Type': 'application/json',
   }, body: JSON.stringify({ generation: 1, title: 'Smoke', description: 'Must not be created' }) });
   assert.equal(forbidden.status, 403);
-  console.log('PASS: frontend API modules -> local Spring Boot; project list/404, sign-up/login/me, JWT post creation/read, join submission, Netlify PATCH preflight and ADMIN enforcement.');
+  console.log('PASS: frontend API modules -> local Spring Boot; project list/404, sign-up/login/me, mypage empty/posts/paging/401, JWT post creation/read, join submission, Netlify PATCH preflight and ADMIN enforcement.');
 } finally {
   storage.clear();
   await vite.close();
